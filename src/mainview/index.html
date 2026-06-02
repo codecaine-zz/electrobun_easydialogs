@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Electrobun EasyDialogs</title>
+  <link rel="stylesheet" href="index.css">
+</head>
+
+<body>
+  <!-- Simulator App Shell -->
+  <div class="app-shell" id="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Component Demo</p>
+        <h1>Dynamic Dialog Class</h1>
+      </div>
+      <div>
+        <button data-theme-toggle class="secondary-btn">Toggle Theme</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Left Panel for Controls -->
+      <aside class="panel">
+        <div class="stack-lg">
+          <div>
+            <p class="section-label">Dialog Options</p>
+            <div class="stack">
+              <label>Title</label>
+              <input type="text" data-prop="title" placeholder="Dialog Title" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" />
+
+              <label>Text Description</label>
+              <textarea data-prop="text" placeholder="Short details..." spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off"></textarea>
+
+              <div class="split">
+                <div>
+                  <label>Width</label>
+                  <input type="number" data-prop="width" placeholder="520" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" />
+                </div>
+                <div>
+                  <label>Height</label>
+                  <input type="number" data-prop="height" placeholder="360" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" />
+                </div>
+              </div>
+
+              <div class="split">
+                <div>
+                  <label>OK Label</label>
+                  <input type="text" data-prop="ok" placeholder="Apply" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" />
+                </div>
+                <div>
+                  <label>Cancel Label</label>
+                  <input type="text" data-prop="cancel" placeholder="Close" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" />
+                </div>
+              </div>
+
+              <label>Extra Action Label</label>
+              <input type="text" data-prop="extra" placeholder="Save Draft" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" />
+            </div>
+          </div>
+
+          <div>
+            <p class="section-label">Select Dialog Type</p>
+            <div class="stack-md" data-dialog-grid>
+              <!-- Populated by wrapper-module.js -->
+            </div>
+          </div>
+
+          <div>
+            <div class="split" style="align-items: center;">
+              <p class="section-label" style="margin-bottom: 0;">Form Fields</p>
+              <button type="button" class="primary-btn" data-add-field style="font-size: 11px; padding: 2px 6px;">+ Add</button>
+            </div>
+            <div class="stack-md" data-fields style="margin-top: 0.5rem; max-height: 320px; overflow-y: auto;">
+              <!-- Populated by wrapper-module.js -->
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Stage for Preview -->
+      <section class="preview-stage">
+        <!-- Tab Navigation -->
+        <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); width: 100%; padding-bottom: 0.5rem;">
+          <button class="ghost-btn is-active" data-tab="simulator" aria-selected="true">Canvas Preview</button>
+          <button class="ghost-btn" data-tab="code">JSON Schema</button>
+        </div>
+
+        <!-- Simulator View -->
+        <div data-view="simulator" style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 1.5rem;">
+          <div data-preview-static style="width: 100%; display: flex; justify-content: center;"></div>
+          <button class="primary-btn" data-open-preview style="padding: 0.6rem 1.2rem;">Open Live Preview Window</button>
+          
+          <div class="simulation-status" style="width: 100%;">
+            <p class="eyebrow">Result Payload</p>
+            <pre id="result" class="code-block" data-response-screen style="color: var(--primary-strong); min-height: 80px;">No dialog action yet.</pre>
+          </div>
+        </div>
+
+        <!-- Code View -->
+        <div data-view="code" hidden style="width: 100%;">
+          <pre data-code-output class="code-block" style="min-height: 480px;"></pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Real Interactive Dialog Window -->
+  <dialog id="live-dialog" data-preview-dialog></dialog>
+
+  <!-- Load View Entrypoint -->
+  <script>
+    console.log("HELLO FROM INLINE SCRIPT!");
+    console.error("ERROR FROM INLINE SCRIPT!");
+    window.onload = () => console.log("WINDOW LOADED!");
+  </script>
+  <script src="index.js"></script>
+</body>
+
+</html>

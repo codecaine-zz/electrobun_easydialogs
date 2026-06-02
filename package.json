@@ -1,0 +1,21 @@
+{
+  "name": "electrobun-easydialogs",
+  "version": "1.0.0",
+  "description": "An Electrobun-based GUI implementation of EasyDialogs",
+  "type": "module",
+  "main": "src/bun/index.ts",
+  "scripts": {
+    "start": "EASYDIALOGS_DEMO=true electrobun dev",
+    "dev": "EASYDIALOGS_DEMO=true electrobun dev --watch",
+    "demo": "EASYDIALOGS_DEMO=true electrobun dev",
+    "build": "bun run build.ts",
+    "test:vanilla": "bun run examples/test_vanilla_bun.ts",
+    "example:zsh": "zsh examples/zsh_example.sh"
+  },
+  "dependencies": {
+    "electrobun": "1.18.1"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  }
+}

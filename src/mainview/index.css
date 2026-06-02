@@ -1,0 +1,944 @@
+/* ============================================
+   TOKENS — macOS Sequoia-inspired palette
+   ============================================ */
+:root,
+[data-theme="light"] {
+  --bg: #ececec;              /* classic macOS light window bg */
+  --surface: #ffffff;
+  --surface-2: #f2f2f2;
+  --border: #c4c4c6;          /* Apple uses cool-gray borders */
+  --border-focus: #0a84ff;
+  --text: #1c1c1e;            /* SF Pro body text — near-black */
+  --text-label: #3a3a3c;      /* slightly lighter but still readable */
+  --muted: #636366;           /* Apple secondary label */
+  --primary: #0a84ff;
+  --primary-strong: #0060df;
+  --primary-soft: #ddeeff;
+  --danger: #ff3b30;
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  --shadow-input: inset 0 1px 3px rgba(0, 0, 0, 0.10);
+  --radius: 12px;             /* macOS uses tighter radii */
+  --radius-sm: 8px;
+  --radius-input: 8px;        /* Apple text fields are subtly rounded */
+}
+
+[data-theme="dark"] {
+  --bg: #1c1c1e;
+  --surface: #2c2c2e;
+  --surface-2: #3a3a3c;
+  --border: #48484a;
+  --border-focus: #0a84ff;
+  --text: #f2f2f7;            /* Apple dark mode primary label */
+  --text-label: #ebebf5cc;    /* Apple dark secondary label at 80% */
+  --muted: #aeaeb2;           /* Apple tertiary label */
+  --primary: #0a84ff;
+  --primary-strong: #409cff;
+  --primary-soft: #1a3a5c;
+  --danger: #ff453a;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.40);
+  --shadow-input: inset 0 1px 3px rgba(0, 0, 0, 0.30);
+}
+
+
+/* ============================================
+   BASE RESET
+   ============================================ */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { color-scheme: light dark; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;  /* crisp text like native macOS */
+}
+
+img, svg, video, canvas { display: block; max-width: 100%; }
+
+
+/* ============================================
+   FORM ELEMENTS — Text Fields & Selects
+   ============================================ */
+button, input, textarea, select {
+  font: inherit;
+  color: var(--text);
+}
+
+/* Base style for text-like inputs */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+textarea,
+select {
+  width: 100%;
+  padding: 0.5rem 0.75rem;        
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-input);
+  background: var(--surface);
+  color: var(--text);             
+  font-size: 0.9375rem;           /* 15px — matches SF Pro body */
+  line-height: 1.4;
+  box-shadow: var(--shadow-input);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+  -webkit-appearance: none;       
+  appearance: none;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;                     
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):hover,
+textarea:hover,
+select:hover {
+  border-color: color-mix(in srgb, var(--border) 60%, var(--border-focus));
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.25), var(--shadow-input);
+}
+
+textarea { resize: vertical; min-height: 120px; }
+
+
+/* Dropdown specific styling (adds native-looking arrow back) */
+select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  padding-right: 2.25rem;
+}
+
+
+/* ============================================
+   CHECKBOXES & RADIO BUTTONS
+   ============================================ */
+input[type="checkbox"],
+input[type="radio"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: grid;
+  place-content: center;
+  transition: all 120ms ease-in-out;
+  cursor: pointer;
+  box-shadow: var(--shadow-input);
+}
+
+input[type="checkbox"] { border-radius: 4px; }
+input[type="radio"] { border-radius: 50%; }
+
+input[type="checkbox"]:checked,
+input[type="radio"]:checked {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+/* Checkmark Icon */
+input[type="checkbox"]::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  transform: scale(0);
+  transition: 120ms transform ease-in-out;
+  background-color: white;
+  transform-origin: center;
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+}
+
+/* Radio Dot Icon */
+input[type="radio"]::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  transform: scale(0);
+  transition: 120ms transform ease-in-out;
+  background-color: white;
+}
+
+input[type="checkbox"]:checked::before,
+input[type="radio"]:checked::before {
+  transform: scale(1);
+}
+
+
+/* ============================================
+   RANGE SLIDERS (macOS Track & Thumb)
+   ============================================ */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px; 
+  background: var(--border);
+  border-radius: 2px;
+  border: none;
+  padding: 0;
+  box-shadow: none;
+}
+
+input[type="range"]:focus { outline: none; box-shadow: none; }
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1.5px solid var(--border);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+  margin-top: -7px; 
+  transition: transform 100ms ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:active {
+  transform: scale(1.1); 
+}
+
+
+/* ============================================
+   COLOR PICKERS
+   ============================================ */
+input[type="color"] {
+  -webkit-appearance: none;
+  appearance: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  width: 44px;
+  height: 32px;
+  padding: 2px;
+  background: var(--surface);
+  cursor: pointer;
+}
+input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+input[type="color"]::-webkit-color-swatch {
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 4px;
+}
+
+
+/* ============================================
+   LABELS & FIELD LAYOUTS
+   ============================================ */
+label,
+.field span,
+.dialog-field label,
+.preview-label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.8125rem;           /* 13px — Apple's control label size */
+  font-weight: 600;
+  color: var(--text-label);       
+  letter-spacing: 0.01em;
+}
+
+/* Flex layout for checkbox/radio wrappers so they sit next to labels */
+.dialog-field:has(input[type="checkbox"]),
+.dialog-field:has(input[type="radio"]) {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+}
+.dialog-field:has(input[type="checkbox"]) label,
+.dialog-field:has(input[type="radio"]) label {
+  margin-bottom: 0;
+  cursor: pointer;
+}
+
+
+/* ============================================
+   BUTTONS — macOS vibrancy style
+   ============================================ */
+button {
+  cursor: pointer;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.4rem 0.9rem;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  transition: background 120ms ease, box-shadow 120ms ease, transform 120ms ease;
+}
+
+button:hover {
+  background: color-mix(in srgb, var(--surface-2) 80%, var(--surface));
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+  transform: translateY(-1px);
+}
+
+button:active {
+  transform: translateY(0);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.10);
+}
+
+button:focus-visible {
+  outline: 3px solid rgba(10, 132, 255, 0.5);
+  outline-offset: 2px;
+}
+
+/* Button Variants */
+.primary-btn {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary-strong);
+  box-shadow: 0 1px 4px rgba(10, 132, 255, 0.35);
+  font-weight: 600;
+}
+.primary-btn:hover { background: var(--primary-strong); }
+
+.secondary-btn {
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+
+.ghost-btn {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.danger-btn,
+.remove-btn {
+  color: var(--danger);
+  background: transparent;
+  border-color: var(--danger);
+}
+
+.icon-btn {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0.3rem;
+  border-radius: 50%;
+}
+
+
+/* ============================================
+   PANELS & LAYOUT — macOS window chrome
+   ============================================ */
+.app-shell {
+  min-height: 100vh;
+  padding: 1rem;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: clamp(1.4rem, 2.5vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1rem;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(280px, 340px) 1fr;
+  gap: 0.75rem;
+}
+
+
+/* ============================================
+   DIALOG — macOS sheet style
+   ============================================ */
+.dialog-shell,
+.dialog-shell-inner,
+.sim-dialog {
+  width: min(100%, 620px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+  padding: 1.5rem;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.sim-dialog::backdrop,
+dialog.dynamic-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(12px);
+  transition: backdrop-filter 0.3s ease;
+}
+
+/* Dialog entry scale and fade animation */
+dialog.dynamic-dialog[open],
+.sim-dialog[open] {
+  animation: dialogScaleIn 220ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes dialogScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.dialog-header h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.dialog-header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.dialog-body {
+  margin: 1rem 0;
+  display: grid;
+  gap: 1rem;
+  flex: 1;
+  overflow-y: auto;
+}
+
+/* Custom premium scrollbar styling matching macOS */
+.dialog-body::-webkit-scrollbar {
+  width: 8px;
+}
+.dialog-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+.dialog-body::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+.dialog-body::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}
+
+.dialog-field {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  margin-top: 1.25rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+}
+
+
+/* ============================================
+   MISC UTILITIES
+   ============================================ */
+.eyebrow, .section-label {
+  margin: 0 0 0.35rem;
+  font-size: 0.6875rem;          
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.stack-lg > * + * { margin-top: 1.25rem; }
+.stack-md > * + * { margin-top: 0.75rem; }
+.stack { display: grid; gap: 0.5rem; }
+
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.code-block {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 1rem;
+  min-height: 360px;
+  font-family: 'SF Mono', 'Fira Code', monospace;
+  font-size: 0.8125rem;
+}
+
+.simulation-status {
+  width: min(100%, 680px);
+  min-height: 90px;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+.preview-stage {
+  min-height: 60vh;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 0.85rem;
+  padding: 1.25rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+pre { margin: 0; white-space: pre-wrap; word-break: break-word; }
+
+@media (max-width: 920px) {
+  .workspace { grid-template-columns: 1fr; }
+  .field-row, .split { grid-template-columns: 1fr; }
+  .preview-stage { min-height: 40vh; padding: 1rem; }
+}
+
+/* ============================================
+   MODERN CUSTOM INPUTS & MICRO-INTERACTIONS
+   ============================================ */
+
+/* 1. iOS/macOS Toggle Switch */
+.dialog-toggle,
+.preview-field input[type="checkbox"].dialog-toggle {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 38px;
+  height: 22px;
+  background-color: var(--border);
+  border-radius: 20px;
+  position: relative;
+  outline: none;
+  cursor: pointer;
+  border: none !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15) !important;
+  transition: background-color 200ms ease, box-shadow 200ms ease;
+  display: inline-block;
+  vertical-align: middle;
+  padding: 0 !important;
+}
+
+.dialog-toggle:checked,
+.preview-field input[type="checkbox"].dialog-toggle:checked {
+  background-color: #34c759; /* macOS Accent Green */
+}
+
+.dialog-toggle::after,
+.preview-field input[type="checkbox"].dialog-toggle::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  background-color: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dialog-toggle:checked::after,
+.preview-field input[type="checkbox"].dialog-toggle:checked::after {
+  transform: translateX(16px);
+}
+
+.dialog-toggle:focus-visible,
+.preview-field input[type="checkbox"].dialog-toggle:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* 2. Custom Rating Star Component */
+.star-rating {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  padding: 0.25rem 0;
+}
+
+.star-btn {
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0.1rem !important;
+  font-size: 1.65rem !important;
+  color: var(--border);
+  cursor: pointer;
+  transition: color 150ms ease, transform 150ms ease !important;
+  line-height: 1;
+  user-select: none;
+}
+
+.star-btn:hover {
+  transform: scale(1.2);
+}
+
+.star-btn.is-active,
+.star-btn.is-hovered {
+  color: #ffb700 !important;
+  text-shadow: 0 0 4px rgba(255, 183, 0, 0.3);
+}
+
+/* 3. Curated Color Swatch Picker */
+.custom-color-picker {
+  position: relative;
+  width: 100%;
+}
+
+.color-picker-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-input);
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 0.9375rem;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+  user-select: none;
+}
+
+.color-picker-trigger:hover {
+  border-color: color-mix(in srgb, var(--border) 60%, var(--border-focus));
+}
+
+.color-picker-trigger:focus-visible {
+  outline: none;
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.25);
+}
+
+.color-preview-circle {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  flex-shrink: 0;
+}
+
+.color-hex-text {
+  flex: 1;
+  font-family: 'SF Mono', 'Fira Code', monospace;
+  font-size: 0.875rem;
+  color: var(--text);
+  text-transform: uppercase;
+  text-align: left;
+}
+
+.color-picker-trigger .chevron {
+  font-size: 0.65rem;
+  color: var(--muted);
+  transition: transform 150ms ease;
+  pointer-events: none;
+}
+
+.custom-color-picker.is-open .chevron {
+  transform: rotate(180deg);
+}
+
+.color-popover {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 100;
+  width: 240px;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  animation: popoverFadeIn 120ms ease-out forwards;
+}
+
+@keyframes popoverFadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.color-popover[hidden] {
+  display: none;
+}
+
+.color-swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.4rem;
+}
+
+.swatch-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  padding: 0;
+  cursor: pointer;
+  transition: transform 100ms ease, box-shadow 100ms ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.swatch-btn:hover {
+  transform: scale(1.15);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+
+.swatch-btn.is-selected {
+  outline: 2px solid var(--border-focus) !important;
+  outline-offset: 1px;
+}
+
+.color-custom-input-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  border-top: 1px solid var(--border);
+  padding-top: 0.5rem;
+}
+
+.color-hex-input {
+  flex: 1;
+  font-family: 'SF Mono', monospace;
+  font-size: 0.8125rem !important;
+  text-transform: uppercase;
+  padding: 0.25rem 0.5rem !important;
+  height: 28px;
+}
+
+.color-native-input {
+  width: 28px !important;
+  height: 28px !important;
+  padding: 0 !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 6px !important;
+  cursor: pointer;
+  background: none !important;
+  box-shadow: none !important;
+  flex-shrink: 0;
+}
+
+/* 4. Range Slider with Live Value */
+.slider-container {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.dialog-slider {
+  flex: 1;
+  margin: 0;
+}
+
+.slider-value-label {
+  min-width: 36px;
+  text-align: right;
+  font-family: 'SF Mono', 'Fira Code', monospace;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--muted);
+  user-select: none;
+}
+
+/* 5. Clearable Text Inputs */
+.input-clearable-wrapper {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.input-clearable-wrapper input {
+  padding-right: 2.25rem !important;
+}
+
+.input-clear-btn {
+  position: absolute;
+  right: 0.6rem;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.08) !important;
+  color: var(--muted) !important;
+  border: none !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 13px !important;
+  line-height: 1 !important;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease, background-color 100ms ease, transform 100ms ease !important;
+  box-shadow: none !important;
+  font-weight: bold !important;
+  transform: scale(0.9);
+}
+
+[data-theme="dark"] .input-clear-btn {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #c7c7cc !important;
+}
+
+.input-clear-btn.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+}
+
+.input-clear-btn:hover {
+  background: rgba(0, 0, 0, 0.18) !important;
+  color: var(--text) !important;
+}
+
+[data-theme="dark"] .input-clear-btn:hover {
+  background: rgba(255, 255, 255, 0.25) !important;
+  color: #ffffff !important;
+}
+
+/* Flex updates for checklist label alignments */
+.preview-field .stack label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+}
+
+/* ============================================
+   DIALOG MODE STYLES (Electrobun Window Fitting)
+   ============================================ */
+body.mode-dialog {
+  background: var(--surface);
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+body.mode-dialog .app-shell {
+  display: none !important;
+}
+
+body.mode-dialog dialog.dynamic-dialog {
+  display: block !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 1.25rem !important;
+  background: var(--surface) !important;
+  animation: none !important; /* disable spring transition inside native windows */
+  overflow: hidden !important;
+}
+
+body.mode-dialog dialog.dynamic-dialog::backdrop {
+  display: none !important;
+}
+
+body.mode-dialog .dialog-shell-inner {
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+body.mode-dialog .dialog-body {
+  flex: 1 !important;
+  overflow-y: auto !important;
+  margin: 0.5rem 0 !important;
+}
+
+body.mode-dialog .dialog-footer {
+  margin-top: 0.75rem !important;
+  padding-top: 0.75rem !important;
+}
+
+/* Styling for browser-based native preview dialog */
+dialog#live-dialog {
+  padding: 0;
+  border: none;
+  background: transparent;
+  border-radius: 16px;
+  overflow: visible;
+  max-width: 90vw;
+  max-height: 90vh;
+}
+
+/* Dialog Header Icon Styles */
+.dialog-header-layout {
+  display: flex;
+  gap: 1.25rem;
+  align-items: flex-start;
+}
+
+.dialog-header-icon-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+}
+
+.dialog-header-icon {
+  width: 42px;
+  height: 42px;
+}
+
+.dialog-header-icon.custom-image-icon {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.dialog-header-text-container {
+  flex: 1;
+}
