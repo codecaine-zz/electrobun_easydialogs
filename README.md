@@ -233,34 +233,294 @@ CONFIG=$(./electrobun_easydialogs --forms --title="Microservice Setup" \
 
 ## Dialog API Reference
 
-| Dialog Flag  | TypeScript Method                 | Key Options                                                                   |
-| ------------ | --------------------------------- | ----------------------------------------------------------------------------- |
-| `--info`     | `easydialogs.info(msg, opts)`     | `title`, `okLabel`, `timeout`, `theme`, `colors`, `icon`                      |
-| `--warning`  | `easydialogs.warning(msg, opts)`  | `title`, `okLabel`, `timeout`, `theme`, `colors`, `icon`                      |
-| `--error`    | `easydialogs.error(msg, opts)`    | `title`, `okLabel`, `timeout`, `theme`, `colors`, `icon`                      |
-| `--question` | `easydialogs.question(msg, opts)` | `title`, `okLabel`, `cancelLabel`, `timeout`, `theme`, `colors`, `icon`         |
-| `--entry`    | `easydialogs.entry(msg, opts)`    | `title`, `okLabel`, `cancelLabel`, `entryText`, `timeout`, `theme`, `colors`  |
-| `--password` | `easydialogs.password(opts)`      | `title`, `okLabel`, `cancelLabel`, `username` (bool), `timeout`, `theme`, `colors` |
-| `--scale`    | `easydialogs.scale(msg, opts)`    | `title`, `okLabel`, `cancelLabel`, `value`, `minValue`, `maxValue`, `timeout`, `theme`, `colors` |
-| `--calendar` | `easydialogs.calendar(msg, opts)` | `title`, `okLabel`, `cancelLabel`, `timeout`, `theme`, `colors`               |
-| `--forms`    | `easydialogs.forms(fields, opts)` | `title`, `text`, `okLabel`, `cancelLabel`, `separator`, `fields`, `theme`, `colors` |
-| `--html`     | `easydialogs.html(html, opts)`    | `title`, `okLabel`, `cancelLabel`, `timeout`, `theme`, `colors`, `icon` (Returns boolean) |
+This reference acts as a complete cheatsheet for all options, method signatures, return types, and CLI flags.
 
-### Form Field Types
+### 1. Global Common Options
+These options apply to all dialog methods (in TypeScript as `CommonOptions`) and can be specified via corresponding CLI flags/environment variables.
 
-In addition to all standard HTML5 input types (`text`, `email`, `number`, `date`, `color`, `file`, `checkbox`, `radio`, etc.), the following enhanced types are supported:
+| TypeScript Option | CLI Flag / Env Var | Type | Description |
+| :--- | :--- | :--- | :--- |
+| `title` | `--title` | `string` | The title displayed in the native dialog title bar. |
+| `width` | (Auto-calculated) | `number` | The width of the dialog window in pixels (default: `460` for messages, `560` for forms, `600` for HTML). |
+| `height` | (Auto-calculated) | `number` | The height of the dialog window in pixels. |
+| `timeout` | `--timeout` | `number` | Auto-closes the dialog after `N` seconds (returns `null`/`false`/exit status `1`). |
+| `okLabel` | `--ok-label` | `string` | Text for the confirmation or submit button (e.g. "OK", "Submit", "Yes"). |
+| `cancelLabel` | `--cancel-label` | `string` | Text for the abort button (e.g. "Cancel", "No", "Abort"). |
+| `extraButton` | `--add-button` | `string` | Text for an optional third button. Pressing it returns `'extra'` / exit code `2` (Forms only). |
+| `icon` | `--icon` | `string` | Built-in icon name (`'info'`, `'warning'`, `'error'`, `'danger'`, `'question'`, `'none'`) or absolute path to a custom `.png`/`.svg`. |
+| `theme` | `--theme` | `'light' \| 'dark' \| 'system'` | Force the dialog rendering theme mode (default: `'system'`). |
+| `colors` | `--colors` | `Record<string, string>` | Dynamic styling overrides (as a JSON string in CLI, e.g. `'{"bg":"#1c1c1e","primary":"#af52de"}'`). <br>Supported keys: `bg` (background), `surface`, `text`, `primary` (accent color), `border`. |
+| `modalHint` | - | `boolean` | Hints/renders the window in a modal state relative to parent or desktop. |
+| `attachParent` | - | `number` | Window handle/ID of the parent window to attach the dialog to. |
+|
+|---
 
-| Type        | Description               |
-| ----------- | ------------------------- |
-| `entry`     | Single-line text input    |
-| `password`  | Masked password input     |
-| `multiline` | Multi-line textarea       |
-| `combo`     | Dropdown/combobox         |
-| `list`      | Scrollable list selection |
-| `rating`    | Star rating widget        |
-| `slider`    | Range slider              |
-| `toggle`    | On/off toggle switch      |
-| `calendar`  | Date/time picker          |
+### 2. Dialog Methods Cheatsheet
+
+#### A. Info Notification
+Displays an informational alert with a single button.
+* **TypeScript Signature**: 
+  ```typescript
+  async easydialogs.info(message: string, options?: InfoOptions): Promise<void>
+  ```
+* **InfoOptions**:
+  * `noWrap?: boolean` — Prevents text wrapping
+  * `noMarkup?: boolean` — Disables parsing basic HTML/markup tags
+  * `ellipsize?: boolean` — Truncates text with ellipses if it exceeds line bounds
+  * `iconName?: string` — Legacy/alternative icon identifier string
+* **Examples**:
+  ```typescript
+  // TypeScript
+  await easydialogs.info("Configuration loaded successfully!", { title: "System Info", icon: "success" });
+  ```
+  ```bash
+  # CLI
+  ./electrobun_easydialogs --info --title="System Info" --text="Configuration loaded successfully!" --icon="success"
+  ```
+
+#### B. Warning Alert
+Displays a cautionary alert window.
+* **TypeScript Signature**: 
+  ```typescript
+  async easydialogs.warning(message: string, options?: WarningOptions): Promise<void>
+  ```
+* **WarningOptions**: Inherits all `InfoOptions`.
+* **Examples**:
+  ```typescript
+  // TypeScript
+  await easydialogs.warning("Disk space is exceeding 90%.", { title: "Disk Space Warning" });
+  ```
+  ```bash
+  # CLI
+  ./electrobun_easydialogs --warning --title="Disk Space Warning" --text="Disk space is exceeding 90%."
+  ```
+
+#### C. Error Alert
+Displays a critical failure or error block.
+* **TypeScript Signature**: 
+  ```typescript
+  async easydialogs.error(message: string, options?: ErrorOptions): Promise<void>
+  ```
+* **ErrorOptions**: Inherits all `InfoOptions`.
+* **Examples**:
+  ```typescript
+  // TypeScript
+  await easydialogs.error("Database connection refused.", { title: "Database Error" });
+  ```
+  ```bash
+  # CLI
+  ./electrobun_easydialogs --error --title="Database Error" --text="Database connection refused."
+  ```
+
+#### D. Question Confirmation
+Displays a branching confirmation prompt with two options.
+* **TypeScript Signature**: 
+  ```typescript
+  async easydialogs.question(message: string, options?: QuestionOptions): Promise<boolean>
+  ```
+* **QuestionOptions**:
+  * `defaultCancel?: boolean` — Sets the default focused button to Cancel instead of OK
+  * `noWrap?: boolean`, `noMarkup?: boolean`, `ellipsize?: boolean`
+* **Returns**: `Promise<boolean>` (`true` for OK/Yes, `false` for Cancel/No/dismissal)
+* **Examples**:
+  ```typescript
+  // TypeScript
+  const confirm = await easydialogs.question("Apply pending updates now?", {
+    title: "System Update",
+    okLabel: "Update",
+    cancelLabel: "Later"
+  });
+  if (confirm) { /* ... */ }
+  ```
+  ```bash
+  # CLI (Exit code is 0 for Yes, 1 for No/Cancel)
+  ./electrobun_easydialogs --question --title="System Update" --text="Apply updates?" --ok-label="Update" --cancel-label="Later"
+  if [ $? -eq 0 ]; then
+    echo "Updating..."
+  fi
+  ```
+
+#### E. Text Entry Input
+Captures a single line of freeform text input from the user.
+* **TypeScript Signature**: 
+  ```typescript
+  async easydialogs.entry(message: string, options?: EntryOptions): Promise<string | null>
+  ```
+* **EntryOptions**:
+  * `entryText?: string` — Initial text value populated in the input field
+  * `hideText?: boolean` — Masks the input text with bullet points (password mode)
+* **Returns**: `Promise<string | null>` (Returns the text string on OK, or `null` if cancelled/dismissed)
+* **Examples**:
+  ```typescript
+  // TypeScript
+  const username = await easydialogs.entry("Choose a handle:", { title: "Handle Registration", entryText: "anonymous" });
+  ```
+  ```bash
+  # CLI (Outputs value to stdout; exit code 1 if cancelled)
+  HANDLE=$(./electrobun_easydialogs --entry --title="Handle Registration" --text="Choose a handle:" --value="anonymous")
+  ```
+
+#### F. Password Input
+Captures sensitive passwords. Can also capture username credentials simultaneously.
+* **TypeScript Signature**: 
+  ```typescript
+  async easydialogs.password(options?: PasswordOptions): Promise<[string, string] | string | null>
+  ```
+* **PasswordOptions**:
+  * `username?: boolean` — If set to `true`, renders separate fields for username and password
+* **Returns**: 
+  * If `username` is `true`: `Promise<[string, string] | null>` as `[username, password]`
+  * If `username` is `false`: `Promise<string | null>` as `password`
+* **Examples**:
+  ```typescript
+  // TypeScript (Password Only)
+  const masterKey = await easydialogs.password({ title: "Decryption Key Required" });
+  
+  // TypeScript (Credentials Mode)
+  const creds = await easydialogs.password({ title: "Server Log In", username: true });
+  if (creds) {
+    const [user, pass] = creds;
+  }
+  ```
+  ```bash
+  # CLI (Outputs to stdout; Exit code 1 if cancelled)
+  # Password Only:
+  PASSWORD=$(./electrobun_easydialogs --password --title="Decryption Key Required")
+
+  # Credentials Mode (outputs delimited by separator, e.g., "username|password"):
+  CREDS=$(./electrobun_easydialogs --password --title="Server Log In" --username --separator="|")
+  ```
+
+#### G. Scale Slider
+Selects a numeric value using a slider scale.
+* **TypeScript Signature**: 
+  ```typescript
+  async easydialogs.scale(message: string, options?: ScaleOptions): Promise<number | null>
+  ```
+* **ScaleOptions**:
+  * `value?: number` — Default starting value (default: `0`)
+  * `minValue?: number` — Minimum value limit (default: `0`)
+  * `maxValue?: number` — Maximum value limit (default: `100`)
+  * `step?: number` — Numeric interval/increment step
+  * `hideValue?: boolean` — Hides the live number display bubble next to the slider
+  * `printPartial?: boolean` — Prints/outputs partial decimal/float adjustments rather than rounded integers
+* **Returns**: `Promise<number | null>`
+* **Examples**:
+  ```typescript
+  // TypeScript
+  const volume = await easydialogs.scale("Set volume level:", { value: 75, minValue: 0, maxValue: 100 });
+  ```
+  ```bash
+  # CLI
+  VOLUME=$(./electrobun_easydialogs --scale --text="Set volume level:" --value=75 --min-value=0 --max-value=100)
+  ```
+
+#### H. Calendar Picker
+Selects a date and time from an interactive calendar interface.
+* **TypeScript Signature**: 
+  ```typescript
+  async easydialogs.calendar(message: string, options?: CalendarOptions): Promise<string | null>
+  ```
+* **CalendarOptions**:
+  * `day?: number`, `month?: number`, `year?: number` — Pre-select date
+  * `dateFormat?: string` — Formatting pattern
+* **Returns**: `Promise<string | null>` (ISO-8601 formatted date/time string or custom format)
+* **Examples**:
+  ```typescript
+  // TypeScript
+  const dateStr = await easydialogs.calendar("Select date of birth:", { title: "Onboarding" });
+  ```
+  ```bash
+  # CLI
+  DOB=$(./electrobun_easydialogs --calendar --text="Select date of birth:")
+  ```
+
+#### I. HTML Content
+Displays fully featured custom rich-text HTML components with automatic DOM sanitization to block script injection (XSS).
+* **TypeScript Signature**: 
+  ```typescript
+  async easydialogs.html(htmlContent: string, options?: HTMLOptions): Promise<boolean>
+  ```
+* **Returns**: `Promise<boolean>` (`true` for OK/Submit, `false` for Cancel/dismiss)
+* **Examples**:
+  ```typescript
+  // TypeScript
+  const isAgreed = await easydialogs.html(`
+    <h2>Accept System Policy</h2>
+    <p>By proceeding, you agree to follow the <strong>Acceptable Use Guidelines</strong>.</p>
+  `, { title: "Security Notice", okLabel: "I Agree", cancelLabel: "Cancel" });
+  ```
+  ```bash
+  # CLI (Direct inline markup text)
+  ./electrobun_easydialogs --html --html-text="<h3>Warning</h3><p>Production mode</p>" --ok-label="Understand"
+  
+  # CLI (Load content from a local file)
+  ./electrobun_easydialogs --html --html-file="eula.html" --title="Agreement"
+  ```
+
+#### J. Multi-Field Forms
+Constructs rich forms with mixed input fields (dropdowns, toggles, ratings, text inputs, etc.) in a single dialog.
+* **TypeScript Signature**: 
+  ```typescript
+  async easydialogs.forms(fields: FormField[], options?: FormsOptions): Promise<FormsResult>
+  ```
+* **FormsOptions**:
+  * `text?: string` — Form subtitle/body text
+  * `separator?: string` — Delimiter for output values mapping (default: `'|'`)
+  * `formsDateFormat?: string` — Date/time format specifically for forms date inputs
+  * `showHeader?: boolean` — Toggles visibility of the form text/subtitle header
+* **FormsResult Output**:
+  ```typescript
+  interface FormsResult {
+    button: 'ok' | 'cancel' | 'extra';
+    values: string[] | null; // Array of collected input strings in the declared field order
+  }
+  ```
+* **Examples**:
+  ```typescript
+  // TypeScript
+  const result = await easydialogs.forms([
+    { type: 'entry', label: 'App ID', value: 'com.app.service', required: true },
+    { type: 'combo', label: 'Environment', values: ['Dev', 'Staging', 'Prod'], value: 'Dev' },
+    { type: 'toggle', label: 'Enable SSL', value: true },
+    { type: 'rating', label: 'Rating', value: 3 }
+  ], {
+    title: "Application Settings",
+    text: "Set up the application configuration metadata.",
+    extraButton: "Restore Defaults"
+  });
+
+  if (result.button === 'ok' && result.values) {
+    const [appId, env, ssl, rating] = result.values;
+  }
+  ```
+  ```bash
+  # CLI (Form values are printed to stdout, pipe-separated)
+  # Exit code: 0 on Submit (OK), 2 on Extra button press ("Restore Defaults"), 1 on cancel/dismiss
+  CONFIG=$(./electrobun_easydialogs --forms --title="App Config" \
+              --add-entry="App ID" \
+              --add-combo="Environment" --combo-values="Dev,Staging,Prod")
+  ```
+
+---
+
+### 3. Forms Field Types Reference
+Inside the `fields` array passed to the `forms()` method, you can define different field elements:
+
+| Field `type` | Custom TypeScript Field Schema Definition | Rendered UI Element |
+| :--- | :--- | :--- |
+| **`entry`** | `{ type: 'entry'; label: string; value?: string; required?: boolean }` | Standard single-line text input |
+| **`password`** | `{ type: 'password'; label: string; value?: string; required?: boolean }` | Masked text input |
+| **`multiline`** | `{ type: 'multiline'; label: string; value?: string; required?: boolean }` | Multi-line textarea |
+| **`calendar`** | `{ type: 'calendar'; label: string; value?: string; required?: boolean }` | Inline date-time picker |
+| **`list`** | `{ type: 'list'; label: string; values?: string[]; required?: boolean }` | Scrollable value list selection |
+| **`combo`** | `{ type: 'combo'; label: string; values?: string[]; value?: string; required?: boolean }` | Dropdown/combobox menu |
+| **`rating`** | `{ type: 'rating'; label: string; value?: number \| string; required?: boolean }` | Sequoia 3D 5-star rating selector |
+| **`slider`** | `{ type: 'slider'; label: string; value?: number \| string; required?: boolean }` | Dynamic range slider bar |
+| **`toggle`** | `{ type: 'toggle'; label: string; value?: boolean \| string; required?: boolean }` | iOS-style toggle switch |
+| **HTML5 Native** | `{ type: 'text' \| 'email' \| 'number' \| 'tel' \| 'url' \| 'color' \| 'file' \| 'checkbox' \| 'radio' ...; label: string; value?: any; required?: boolean }` | Native browser input widgets matching the OS theme. |
+
+---
 
 ---
 
