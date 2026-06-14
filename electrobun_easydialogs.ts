@@ -14,6 +14,9 @@ export interface CommonOptions {
   icon?: 'info' | 'warning' | 'error' | 'danger' | 'question' | 'none' | string;
   theme?: 'light' | 'dark' | 'system';
   colors?: Record<string, string>;
+  x?: number;
+  y?: number;
+  center?: boolean;
 }
 
 // Message dialog options
@@ -355,7 +358,10 @@ export default class ElectrobunEasyDialogs {
       EASYDIALOGS_USERNAME: options.username ? "true" : "false",
       EASYDIALOGS_ICON: options.icon || "",
       EASYDIALOGS_THEME: options.theme || "",
-      EASYDIALOGS_COLORS: options.colors ? JSON.stringify(options.colors) : ""
+      EASYDIALOGS_COLORS: options.colors ? JSON.stringify(options.colors) : "",
+      EASYDIALOGS_X: options.x !== undefined ? String(options.x) : "",
+      EASYDIALOGS_Y: options.y !== undefined ? String(options.y) : "",
+      EASYDIALOGS_CENTER: options.center !== undefined ? String(options.center) : ""
     };
 
     if (action === 'forms') {
@@ -458,7 +464,7 @@ export default class ElectrobunEasyDialogs {
       config.icon = this.getIconBase64(config.icon);
     }
     // Dynamically import Electrobun only inside worker thread to avoid side effects in vanilla Bun scripts
-    const { BrowserWindow, BrowserView } = await import("electrobun/bun");
+    const { BrowserWindow, BrowserView, Screen } = await import("electrobun/bun");
     
     return new Promise((resolve) => {
       let win: any;
@@ -486,14 +492,33 @@ export default class ElectrobunEasyDialogs {
       const titleBarHeight = 28;
       const height = (config.height || 420) + titleBarHeight;
 
+      let posX = config.x;
+      let posY = config.y;
+      const shouldCenter = config.center ?? (posX === undefined && posY === undefined);
+
+      if (shouldCenter) {
+        try {
+          const display = Screen.getPrimaryDisplay();
+          if (display && display.workArea) {
+            posX = Math.floor(display.workArea.x + (display.workArea.width - width) / 2);
+            posY = Math.floor(display.workArea.y + (display.workArea.height - height) / 2);
+          }
+        } catch (e) {
+          console.error("Electrobun EasyDialogs: Failed to get primary display for centering", e);
+        }
+      }
+
+      if (posX === undefined) posX = 200;
+      if (posY === undefined) posY = 200;
+
       win = new BrowserWindow({
         title: config.title || "Dialog",
         url: "views://mainview/index.html",
         frame: {
           width: width,
           height: height,
-          x: 200,
-          y: 200
+          x: posX,
+          y: posY
         },
         rpc: dialogRPC,
       });

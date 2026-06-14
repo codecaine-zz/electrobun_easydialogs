@@ -252,6 +252,9 @@ These options apply to all dialog methods (in TypeScript as `CommonOptions`) and
 | `colors` | `--colors` | `Record<string, string>` | Dynamic styling overrides (as a JSON string in CLI, e.g. `'{"bg":"#1c1c1e","primary":"#af52de"}'`). <br>Supported keys: `bg` (background), `surface`, `text`, `primary` (accent color), `border`. |
 | `modalHint` | - | `boolean` | Hints/renders the window in a modal state relative to parent or desktop. |
 | `attachParent` | - | `number` | Window handle/ID of the parent window to attach the dialog to. |
+| `x` | `--x` | `number` | Custom X coordinate (in pixels) for dialog window placement. |
+| `y` | `--y` | `number` | Custom Y coordinate (in pixels) for dialog window placement. |
+| `center` | `--center` | `boolean` | Center the dialog window automatically on the primary display. Enabled by default if coordinates are not provided. |
 |
 |---
 

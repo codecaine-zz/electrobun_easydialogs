@@ -56,6 +56,9 @@ if (isMain && !(globalThis as any).__easydialogs_cli_run) {
     const separator = process.env['EASYDIALOGS_SEPARATOR'] || "|";
     const icon = process.env['EASYDIALOGS_ICON'];
     const theme = process.env['EASYDIALOGS_THEME'] as 'light' | 'dark' | 'system' | undefined;
+    const x = process.env['EASYDIALOGS_X'] ? Number(process.env['EASYDIALOGS_X']) : undefined;
+    const y = process.env['EASYDIALOGS_Y'] ? Number(process.env['EASYDIALOGS_Y']) : undefined;
+    const center = process.env['EASYDIALOGS_CENTER'] ? process.env['EASYDIALOGS_CENTER'] === 'true' : undefined;
     let colors: Record<string, string> | undefined;
     if (process.env['EASYDIALOGS_COLORS']) {
       try {
@@ -67,28 +70,28 @@ if (isMain && !(globalThis as any).__easydialogs_cli_run) {
 
     switch (action.toLowerCase()) {
       case 'info': {
-        await easydialogs.info(text, { title, okLabel, timeout, icon, theme, colors });
+        await easydialogs.info(text, { title, okLabel, timeout, icon, theme, colors, x, y, center });
         safeExit(0);
         break;
       }
       case 'warning': {
-        await easydialogs.warning(text, { title, okLabel, timeout, icon, theme, colors });
+        await easydialogs.warning(text, { title, okLabel, timeout, icon, theme, colors, x, y, center });
         safeExit(0);
         break;
       }
       case 'error': {
-        await easydialogs.error(text, { title, okLabel, timeout, icon, theme, colors });
+        await easydialogs.error(text, { title, okLabel, timeout, icon, theme, colors, x, y, center });
         safeExit(0);
         break;
       }
       case 'question': {
-        const result = await easydialogs.question(text, { title, okLabel, cancelLabel, timeout, icon, theme, colors });
+        const result = await easydialogs.question(text, { title, okLabel, cancelLabel, timeout, icon, theme, colors, x, y, center });
         safeExit(result ? 0 : 1);
         break;
       }
       case 'entry': {
         const entryText = process.env['EASYDIALOGS_VALUE'] || "";
-        const result = await easydialogs.entry(text, { title, okLabel, cancelLabel, entryText, timeout, theme, colors });
+        const result = await easydialogs.entry(text, { title, okLabel, cancelLabel, entryText, timeout, theme, colors, x, y, center });
         if (result !== null) {
           process.stdout.write(result + "\n");
           safeExit(0);
@@ -99,7 +102,7 @@ if (isMain && !(globalThis as any).__easydialogs_cli_run) {
       }
       case 'password': {
         const username = process.env['EASYDIALOGS_USERNAME'] === 'true';
-        const result = await easydialogs.password({ title, okLabel, cancelLabel, username, timeout, theme, colors });
+        const result = await easydialogs.password({ title, okLabel, cancelLabel, username, timeout, theme, colors, x, y, center });
         if (result !== null) {
           if (Array.isArray(result)) {
             process.stdout.write(`${result[0]}${separator}${result[1]}\n`);
@@ -116,7 +119,7 @@ if (isMain && !(globalThis as any).__easydialogs_cli_run) {
         const value = process.env['EASYDIALOGS_VALUE'] ? Number(process.env['EASYDIALOGS_VALUE']) : undefined;
         const minValue = process.env['EASYDIALOGS_MIN'] ? Number(process.env['EASYDIALOGS_MIN']) : undefined;
         const maxValue = process.env['EASYDIALOGS_MAX'] ? Number(process.env['EASYDIALOGS_MAX']) : undefined;
-        const result = await easydialogs.scale(text, { title, okLabel, cancelLabel, value, minValue, maxValue, timeout, theme, colors });
+        const result = await easydialogs.scale(text, { title, okLabel, cancelLabel, value, minValue, maxValue, timeout, theme, colors, x, y, center });
         if (result !== null) {
           process.stdout.write(result + "\n");
           safeExit(0);
@@ -126,7 +129,7 @@ if (isMain && !(globalThis as any).__easydialogs_cli_run) {
         break;
       }
       case 'calendar': {
-        const result = await easydialogs.calendar(text, { title, okLabel, cancelLabel, timeout, theme, colors });
+        const result = await easydialogs.calendar(text, { title, okLabel, cancelLabel, timeout, theme, colors, x, y, center });
         if (result !== null) {
           process.stdout.write(result + "\n");
           safeExit(0);
@@ -137,7 +140,7 @@ if (isMain && !(globalThis as any).__easydialogs_cli_run) {
       }
       case 'html': {
         const htmlContent = process.env['EASYDIALOGS_HTML'] || text || "";
-        const result = await easydialogs.html(htmlContent, { title, okLabel, cancelLabel, timeout, theme, colors, icon });
+        const result = await easydialogs.html(htmlContent, { title, okLabel, cancelLabel, timeout, theme, colors, icon, x, y, center });
         safeExit(result ? 0 : 1);
         break;
       }
@@ -150,7 +153,7 @@ if (isMain && !(globalThis as any).__easydialogs_cli_run) {
             console.error("Failed to parse EASYDIALOGS_FIELDS JSON. Using empty fields.");
           }
         }
-        const result = await easydialogs.forms(fields, { title, text, okLabel, cancelLabel, timeout, theme, colors });
+        const result = await easydialogs.forms(fields, { title, text, okLabel, cancelLabel, timeout, theme, colors, x, y, center });
         if (result.button === 'ok' || result.button === 'extra') {
           if (result.values) {
             process.stdout.write(result.values.join(separator) + "\n");
